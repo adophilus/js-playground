@@ -1,0 +1,23 @@
+{
+  "name": "tutorial-01",
+  "module": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx --import ./scripts/graphql-loader.mjs --watch src/index.ts"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.5",
+    "@cypriot/apollo-hono": "npm:@jsr/cypriot__apollo-hono@^0.1.12",
+    "@graphql-tools/schema": "^10.1.1",
+    "graphql": "^16.15.0",
+    "hono": "^4.13.28"
+  }
+}
