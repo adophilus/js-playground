@@ -1,0 +1,11 @@
+import type { CodegenConfig } from "@graphql-codegen/cli";
+
+export default {
+  schema: "./src/**/*.graphql",
+  generates: {
+    "./src/types/resolver-types.ts": {
+      plugins: ["typescript", "typescript-resolvers"],
+      config: { defaultMapper: "Partial<T>" },
+    },
+  },
+} satisfies CodegenConfig;
