@@ -16,6 +16,7 @@ await runMigrations(db);
 export type ApolloContext = {
   db: Kysely<Database>;
   user: User | null;
+  honoCtx: Context;
 };
 
 const getSessionUser = async (c: Context): Promise<User | null> => {
@@ -36,13 +37,14 @@ const getSessionUser = async (c: Context): Promise<User | null> => {
 
   return user;
 };
+
 export const createApolloContext = async (
   c: Context,
   db: Kysely<Database>,
 ): Promise<ApolloContext> => {
   const user = await getSessionUser(c);
 
-  return { db, user };
+  return { db, user, honoCtx: c };
 };
 
 const apolloServer = new ApolloServer({ schema });

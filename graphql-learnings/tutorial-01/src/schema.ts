@@ -11,8 +11,12 @@ import {
   resolvers as companyResolvers,
   typeDefs as companyTypeDefs,
 } from "./entities/company";
+import {
+  resolvers as scalarResolvers,
+  typeDefs as scalarTypeDefs,
+} from "./entities/scalars";
 
 export const schema = makeExecutableSchema({
-  resolvers: [userResolvers, jobResolvers, companyResolvers],
-  typeDefs: [userTypeDefs, jobTypeDefs, companyTypeDefs],
+  resolvers: [scalarResolvers, userResolvers, jobResolvers, companyResolvers],
+  typeDefs: [scalarTypeDefs, userTypeDefs, jobTypeDefs, companyTypeDefs],
 });

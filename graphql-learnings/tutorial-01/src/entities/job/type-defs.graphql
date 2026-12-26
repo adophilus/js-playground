@@ -1,4 +1,56 @@
+enum JobType {
+	full_time
+	part_time
+	internship
+}
+
 type Job {
+	id: ID!
+	title: String!
+	company: Company!
+	location: String!
+	description: String!
+	type: JobType!
+	remote: Boolean!
+	salary: Int!
+	created_at: Int!
+	updated_at: Int!
+	is_applied: Int!
+}
+
+input SearchJobs {
+	query: String!
+}
+
+input CreateJobInput {
+	title: String!
+	company_name: String!
+	location: String!
+	description: String!
+	type: JobType!
+	remote: Boolean!
+	salary: Int!
+}
+
+input DeleteJobInput {
 	id: ID!
 }
 
+input ApplyForJobInput {
+	id: ID!
+}
+
+input CancelJobApplicationInput {
+	id: ID!
+}
+
+type Query {
+	searchJobs(input: SearchJobs): [Job!]!
+}
+
+type Mutation {
+	createJob(input: CreateJobInput): Job!
+	deleteJob(input: DeleteJobInput): Boolean!
+	applyForJob(input: ApplyForJobInput): Boolean!
+	cancelJobApplication(input: CancelJobApplicationInput): Boolean!
+}
