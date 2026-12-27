@@ -1,0 +1,11 @@
+---
+packages:
+  - ./apps/*
+allowBuilds:
+  esbuild: set this to true or false
+# The 2026-12-26 graphql-tools release batch was published with unresolved "workspace:*"
+# dependencies (wrap@12.0.9 → delegate@14.0.8 → …). Pin the last good versions;
+# remove these overrides once upstream republishes fixed releases.
+overrides:
+  '@graphql-tools/wrap': 12.0.8
+  '@graphql-tools/delegate': 14.0.7
