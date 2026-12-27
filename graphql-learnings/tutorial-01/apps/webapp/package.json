@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "biome lint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.10",
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/react": "0.1.0-beta.26",
     "react": "^19.3.1",
@@ -17,7 +18,11 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
+    "@biomejs/biome": "^2.6.12",
     "@rolldown/plugin-babel": "^0.3.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/babel__core": "^7.20.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -27,8 +32,9 @@
     "@vitejs/devtools-vite": "^0.9.2",
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
-    "oxlint": "^1.98.0",
+    "jsdom": "^31.3.0",
     "typescript": "~7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }
