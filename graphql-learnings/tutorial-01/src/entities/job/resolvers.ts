@@ -53,5 +53,45 @@ export default {
         .returningAll()
         .executeTakeFirst();
     },
+    deleteJob: async (root, args, ctx) => {
+      if (!args.input) return;
+      if (ctx.user?.role !== "admin") throw new Error("Access denied");
+
+      const res = await ctx.db
+        .deleteFrom("jobs")
+        .where("id", "=", args.input.id)
+        .returningAll()
+        .executeTakeFirst();
+
+      return !!res;
+    },
+    applyForJob: async (root, args, ctx) => {
+      if (!args.input) return;
+      if (!ctx.user) throw new Error("Must be signed in first");
+
+      const res = await ctx.db
+        .insertInto("job_applications")
+        .values((eb) => ({
+          id: randomUUID(),
+          job_id: eb.selectFrom("jobs").where("jobs.id", "=", args.input!.id),
+          candidate_id: ctx.user!.id,
+          created_at: Date.now() / 1000,
+        }))
+        .returningAll()
+        .executeTakeFirst();
+
+      return !!res;
+    },
+    cancelJobApplication: async (root, args, ctx) => {
+      if (!args.input) return;
+      if (!ctx.user) throw new Error("Must be signed in first");
+
+      const res = await ctx.db
+        .deleteFrom("job_applications")
+        .where("candidate_id", "=", ctx.user!.id)
+        .executeTakeFirst();
+
+      return !!res;
+    },
   },
 } satisfies Resolvers;
