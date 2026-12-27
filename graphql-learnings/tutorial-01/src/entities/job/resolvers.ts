@@ -3,6 +3,28 @@ import type { Resolvers } from "../../types/resolver-types.ts";
 import type { Company } from "../../types/index.ts";
 
 export default {
+  Job: {
+    company: async (job, args, ctx) => {
+      const company = await ctx.db
+        .selectFrom("jobs")
+        .where("jobs.id", "=", job.id)
+        .innerJoin("companies", "companies.id", "jobs.company_id")
+        .selectAll("companies")
+        .executeTakeFirst();
+
+      return company;
+    },
+    is_applied: async (job, args, ctx) => {
+      const result = await ctx.db
+        .selectFrom("jobs")
+        .where("jobs.id", "=", job.id)
+        .innerJoin("job_applications","job_applications.id", "jobs.id")
+        .selectAll("job_applications")
+        .executeTakeFirst();
+
+      return !!result;
+    },
+  },
   Query: {
     searchJobs: async (root, args, ctx) =>
       ctx.db

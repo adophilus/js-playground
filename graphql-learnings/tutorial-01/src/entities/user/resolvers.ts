@@ -14,7 +14,7 @@ export default {
     owned_jobs: async (user, args, ctx) => {
       if (ctx.user?.role !== "admin") return [];
 
-      return await ctx.db.selectFrom("jobs").selectAll().execute();
+      return ctx.db.selectFrom("jobs").selectAll().execute();
     },
   },
   Query: {
