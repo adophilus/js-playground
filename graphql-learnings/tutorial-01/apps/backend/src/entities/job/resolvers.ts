@@ -15,11 +15,13 @@ export default {
       return company;
     },
     is_applied: async (job, args, ctx) => {
+      if (!ctx.user) return false;
+
       const result = await ctx.db
-        .selectFrom("jobs")
-        .where("jobs.id", "=", job.id)
-        .innerJoin("job_applications","job_applications.id", "jobs.id")
-        .selectAll("job_applications")
+        .selectFrom("job_applications")
+        .selectAll()
+        .where("job_id", "=", job.id)
+        .where("candidate_id", "=", ctx.user.id)
         .executeTakeFirst();
 
       return !!result;
@@ -29,10 +31,11 @@ export default {
     searchJobs: async (root, args, ctx) =>
       ctx.db
         .selectFrom("jobs")
+        .selectAll()
         .where((eb) =>
           eb.or([
-            eb("title", "ilike", `%${args.input?.query ?? ""}%`),
-            eb("location", "ilike", `%${args.input?.query ?? ""}%`),
+            eb("title", "like", `%${args.input?.query ?? ""}%`),
+            eb("location", "like", `%${args.input?.query ?? ""}%`),
           ]),
         )
         .execute(),
@@ -57,7 +60,7 @@ export default {
           .values({
             id: randomUUID(),
             name: company_name,
-            created_at: Date.now() / 1000,
+            created_at: Math.floor(Date.now() / 1000),
           })
           .returningAll()
           .executeTakeFirstOrThrow(() => new Error("Failed to create company"));
@@ -70,7 +73,7 @@ export default {
           id: randomUUID(),
           remote: Number(args.input.remote),
           company_id: company.id,
-          created_at: Date.now() / 1000,
+          created_at: Math.floor(Date.now() / 1000),
         })
         .returningAll()
         .executeTakeFirst();
@@ -95,9 +98,12 @@ export default {
         .insertInto("job_applications")
         .values((eb) => ({
           id: randomUUID(),
-          job_id: eb.selectFrom("jobs").where("jobs.id", "=", args.input!.id),
+          job_id: eb
+            .selectFrom("jobs")
+            .where("jobs.id", "=", args.input!.id)
+            .select("jobs.id"),
           candidate_id: ctx.user!.id,
-          created_at: Date.now() / 1000,
+          created_at: Math.floor(Date.now() / 1000),
         }))
         .returningAll()
         .executeTakeFirst();
@@ -111,6 +117,7 @@ export default {
       const res = await ctx.db
         .deleteFrom("job_applications")
         .where("candidate_id", "=", ctx.user!.id)
+        .where("job_id", "=", args.input!.id)
         .executeTakeFirst();
 
       return !!res;

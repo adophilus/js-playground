@@ -15,7 +15,7 @@ type Job {
 	salary: Int!
 	created_at: Int!
 	updated_at: Int!
-	is_applied: Int!
+	is_applied: Boolean!
 }
 
 input SearchJobs {

@@ -29,7 +29,7 @@ export default {
       const payload = {
         ...args.input,
         id: randomUUID(),
-        created_at: Date.now() / 1000,
+        created_at: Math.floor(Date.now() / 1000),
         role: args.input.role as "user" | "admin",
       };
 
