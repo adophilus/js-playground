@@ -2,7 +2,8 @@
 packages:
   - ./apps/*
 allowBuilds:
-  esbuild: set this to true or false
+  '@apollo/protobufjs': true
+  better-sqlite3: true
 # The 2026-12-26 graphql-tools release batch was published with unresolved "workspace:*"
 # dependencies (wrap@12.0.9 → delegate@14.0.8 → …). Pin the last good versions;
 # remove these overrides once upstream republishes fixed releases.
