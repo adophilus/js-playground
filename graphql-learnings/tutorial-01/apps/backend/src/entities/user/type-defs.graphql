@@ -29,7 +29,7 @@ input SigninInput {
 }
 
 type Mutation {
-	signup(input: SignupInput): User!
-	signin(input: SigninInput): User!
+	signup(input: SignupInput!): User!
+	signin(input: SigninInput!): User!
 	signout: Boolean!
 }

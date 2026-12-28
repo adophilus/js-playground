@@ -22,10 +22,6 @@ export default {
   },
   Mutation: {
     signup: async (root, args, ctx) => {
-      if (!args.input) return;
-
-      console.log("signup: args:", args);
-
       const payload = {
         ...args.input,
         id: randomUUID(),
@@ -44,9 +40,7 @@ export default {
 
       return result;
     },
-    signin: async (root, args, ctx) => {
-      if (!args.input) return;
-
+    signin: async (_root, args, ctx) => {
       console.log("signin: args:", args);
 
       const user = await ctx.db
@@ -75,6 +69,9 @@ export default {
 
       return user;
     },
-    signout: (root, args, ctx) => deleteCookie(ctx.honoCtx, "session"),
+    signout: (_root, _args, ctx) => {
+      deleteCookie(ctx.honoCtx, "session");
+      return true;
+    },
   },
 } satisfies Resolvers;
