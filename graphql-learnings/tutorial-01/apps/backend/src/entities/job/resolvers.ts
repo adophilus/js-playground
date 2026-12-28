@@ -4,17 +4,17 @@ import type { Company } from "../../types/index.ts";
 
 export default {
   Job: {
-    company: async (job, args, ctx) => {
+    company: async (job, _args, ctx) => {
       const company = await ctx.db
         .selectFrom("jobs")
         .where("jobs.id", "=", job.id)
         .innerJoin("companies", "companies.id", "jobs.company_id")
         .selectAll("companies")
-        .executeTakeFirst();
+        .executeTakeFirstOrThrow();
 
       return company;
     },
-    is_applied: async (job, args, ctx) => {
+    is_applied: async (job, _args, ctx) => {
       if (!ctx.user) return false;
 
       const result = await ctx.db
@@ -28,7 +28,7 @@ export default {
     },
   },
   Query: {
-    searchJobs: async (root, args, ctx) =>
+    searchJobs: async (_root, args, ctx) =>
       ctx.db
         .selectFrom("jobs")
         .selectAll()
@@ -41,9 +41,8 @@ export default {
         .execute(),
   },
   Mutation: {
-    createJob: async (root, args, ctx) => {
+    createJob: async (_root, args, ctx) => {
       if (ctx.user?.role !== "admin") throw new Error("Access denied");
-      if (!args.input) return;
 
       const { company_name, ...restPayload } = args.input;
 
@@ -63,7 +62,7 @@ export default {
             created_at: Math.floor(Date.now() / 1000),
           })
           .returningAll()
-          .executeTakeFirstOrThrow(() => new Error("Failed to create company"));
+          .executeTakeFirstOrThrow();
       }
 
       return ctx.db
@@ -76,10 +75,9 @@ export default {
           created_at: Math.floor(Date.now() / 1000),
         })
         .returningAll()
-        .executeTakeFirst();
+        .executeTakeFirstOrThrow();
     },
-    deleteJob: async (root, args, ctx) => {
-      if (!args.input) return;
+    deleteJob: async (_root, args, ctx) => {
       if (ctx.user?.role !== "admin") throw new Error("Access denied");
 
       const res = await ctx.db
@@ -90,8 +88,7 @@ export default {
 
       return !!res;
     },
-    applyForJob: async (root, args, ctx) => {
-      if (!args.input) return;
+    applyForJob: async (_root, args, ctx) => {
       if (!ctx.user) throw new Error("Must be signed in first");
 
       const res = await ctx.db
@@ -110,8 +107,7 @@ export default {
 
       return !!res;
     },
-    cancelJobApplication: async (root, args, ctx) => {
-      if (!args.input) return;
+    cancelJobApplication: async (_root, args, ctx) => {
       if (!ctx.user) throw new Error("Must be signed in first");
 
       const res = await ctx.db

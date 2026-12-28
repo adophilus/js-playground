@@ -14,7 +14,7 @@ type Job {
 	remote: Boolean!
 	salary: Int!
 	created_at: Int!
-	updated_at: Int!
+	updated_at: Int
 	is_applied: Boolean!
 }
 
@@ -49,8 +49,8 @@ type Query {
 }
 
 type Mutation {
-	createJob(input: CreateJobInput): Job!
-	deleteJob(input: DeleteJobInput): Boolean!
-	applyForJob(input: ApplyForJobInput): Boolean!
-	cancelJobApplication(input: CancelJobApplicationInput): Boolean!
+	createJob(input: CreateJobInput!): Job!
+	deleteJob(input: DeleteJobInput!): Boolean!
+	applyForJob(input: ApplyForJobInput!): Boolean!
+	cancelJobApplication(input: CancelJobApplicationInput!): Boolean!
 }

@@ -7,7 +7,12 @@ export default {
       plugins: ["typescript", "typescript-resolvers"],
       config: {
         enumsAsTypes: true,
-        defaultMapper: "Partial<{T}>",
+        // defaultMapper: "Partial<{T}>",
+        mappers: {
+          User: "./index#User as DbUser",
+          Job: "./index#Job as DbJob",
+          Company: "./index#Company as DbCompany",
+        },
         contextType: "../index#ApolloContext",
         useTypeImports: true,
       },

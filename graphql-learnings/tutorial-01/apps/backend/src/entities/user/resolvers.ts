@@ -7,7 +7,7 @@ export default {
     applied_jobs: async (user, _args, ctx) =>
       ctx.db
         .selectFrom("jobs")
-        .innerJoin("job_applications", "job_applications.id", "jobs.id")
+        .innerJoin("job_applications", "job_applications.job_id", "jobs.id")
         .where("job_applications.candidate_id", "=", user.id)
         .selectAll("jobs")
         .execute(),
