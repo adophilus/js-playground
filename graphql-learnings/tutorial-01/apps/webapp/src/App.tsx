@@ -1,122 +1,69 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react"
+import { createDialogController } from "@ui-sdk/react/dialog"
+import { Field, FieldLabel } from "@ui-sdk/react/field"
+import { Input } from "@ui-sdk/react/input"
+import { useSearchJobs } from "./api/hooks"
+import type { Job } from "./api/db"
+import { AuthArea } from "./components/auth-area"
+import { JobCard } from "./components/job-card"
+import { JobDialog } from "./components/job-dialog"
+import type { JobDialogController } from "./components/job-card"
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [query, setQuery] = useState("")
+  const [dialog] = useState<JobDialogController>(() => createDialogController<Job>())
+  const { data: jobs, isPending } = useSearchJobs({ query })
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div data-slot="page">
+      <header data-slot="site-header">
+        <div data-slot="header-top">
+          <p data-slot="site-kicker">Now hiring</p>
+          <AuthArea />
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <h1 data-slot="site-title">Grove</h1>
+        <p data-slot="site-tagline">
+          Handpicked roles at companies worth your Monday morning.
+        </p>
+        <Field name="search">
+          <FieldLabel>Search jobs</FieldLabel>
+          <Input
+            type="search"
+            placeholder="Title or city, like “Rust” or “Portland”"
+            value={query}
+            onValueChange={setQuery}
+          />
+        </Field>
+      </header>
+      <main data-slot="jobs-main">
+        {isPending ? (
+          <div data-slot="jobs-grid" aria-hidden="true">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div data-slot="skeleton-card" key={i}>
+                <span data-slot="skeleton" />
+                <span data-slot="skeleton" />
+                <span data-slot="skeleton" />
+                <span data-slot="skeleton" />
+              </div>
+            ))}
+          </div>
+        ) : jobs && jobs.length > 0 ? (
+          <div data-slot="jobs-grid">
+            {jobs.map((job) => (
+              <JobCard key={job.id} job={job} controller={dialog} />
+            ))}
+          </div>
+        ) : (
+          <div data-slot="empty-state">
+            <h2>No roles match</h2>
+            <p>
+              Nothing in the grove for “{query}”. Try a broader title, or a city
+              like Portland or Austin.
+            </p>
+          </div>
+        )}
+      </main>
+      <JobDialog controller={dialog} jobs={jobs ?? []} />
+    </div>
   )
 }
-
-export default App
