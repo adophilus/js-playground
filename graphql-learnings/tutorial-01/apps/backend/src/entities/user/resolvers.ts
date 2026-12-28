@@ -4,45 +4,39 @@ import { randomUUID } from "node:crypto";
 
 export default {
   User: {
-    applied_jobs: async (user, args, ctx) =>
+    applied_jobs: async (user, _args, ctx) =>
       ctx.db
         .selectFrom("jobs")
         .innerJoin("job_applications", "job_applications.id", "jobs.id")
         .where("job_applications.candidate_id", "=", user.id)
         .selectAll("jobs")
         .execute(),
-    owned_jobs: async (user, args, ctx) => {
+    owned_jobs: async (_user, _args, ctx) => {
       if (ctx.user?.role !== "admin") return [];
 
       return ctx.db.selectFrom("jobs").selectAll().execute();
     },
   },
   Query: {
-    me: (root, args, ctx) => ctx.user,
+    me: (_root, _args, ctx) => ctx.user,
   },
   Mutation: {
-    signup: async (root, args, ctx) => {
+    signup: async (_root, args, ctx) => {
       const payload = {
         ...args.input,
         id: randomUUID(),
         created_at: Math.floor(Date.now() / 1000),
-        role: args.input.role as "user" | "admin",
+        role: args.input.role
       };
 
-      const result = await ctx.db
+      return ctx.db
         .insertInto("users")
         .values(payload)
         .onConflict((eb) => eb.doNothing())
         .returningAll()
-        .executeTakeFirst();
-
-      console.log(result);
-
-      return result;
+        .executeTakeFirstOrThrow();
     },
     signin: async (_root, args, ctx) => {
-      console.log("signin: args:", args);
-
       const user = await ctx.db
         .selectFrom("users")
         .selectAll()
@@ -69,9 +63,6 @@ export default {
 
       return user;
     },
-    signout: (_root, _args, ctx) => {
-      deleteCookie(ctx.honoCtx, "session");
-      return true;
-    },
+    signout: (_root, _args, ctx) => !!deleteCookie(ctx.honoCtx, "session"),
   },
 } satisfies Resolvers;

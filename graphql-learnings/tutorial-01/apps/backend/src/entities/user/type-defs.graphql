@@ -20,7 +20,7 @@ input SignupInput {
 	email: String!
 	password: String!
 	name: String!
-	role: String!
+	role: UserRole!
 }
 
 input SigninInput {
