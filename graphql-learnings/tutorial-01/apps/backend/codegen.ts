@@ -6,8 +6,9 @@ export default {
     "./src/types/resolver-types.ts": {
       plugins: ["typescript", "typescript-resolvers"],
       config: {
-        defaultMapper: "Partial<T>",
+        defaultMapper: "Partial<{T}>",
         contextType: "../index#ApolloContext",
+        useTypeImports: true,
       },
     },
   },
