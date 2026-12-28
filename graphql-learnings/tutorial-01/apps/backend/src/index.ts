@@ -1,9 +1,11 @@
 import { ApolloServer } from "@apollo/server";
 import { Context, Hono } from "hono";
+import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
 import { httpHandler } from "@cypriot/apollo-hono";
 import { schema } from "./schema";
 import { makeDb, runMigrations } from "./database";
+import { seed } from "./seed";
 import type { Kysely } from "kysely";
 import type { Database } from "./database";
 import type { User } from "./types";
@@ -12,6 +14,14 @@ import { getCookie } from "hono/cookie";
 const db = makeDb();
 
 await runMigrations(db);
+
+const seedSummary = await seed(db);
+
+if (seedSummary) {
+  console.log(
+    `Seeded ${seedSummary.companies} companies, ${seedSummary.jobs} jobs, ${seedSummary.users} users`,
+  );
+}
 
 export type ApolloContext = {
   db: Kysely<Database>;
@@ -51,6 +61,10 @@ const apolloServer = new ApolloServer({ schema });
 await apolloServer.start();
 
 const app = new Hono()
+  .use(
+    "*",
+    cors({ origin: "http://localhost:5173", credentials: true }),
+  )
   .post(
     "/graphql",
     httpHandler(apolloServer, {
